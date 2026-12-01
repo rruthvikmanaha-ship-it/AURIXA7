@@ -1,0 +1,100 @@
+/**
+ * Phase 0 Security TDD Specification Tests (for Firestore Rules Emulator verification).
+ * Verifies that all "Dirty Dozen" adversarial payloads are rejected with PERMISSION_DENIED.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    name: '01. Unauthenticated read on /users/u1',
+    operation: 'get',
+    path: '/users/u1',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '02. Unverified admin email spoof on /campusSettings/global',
+    operation: 'create',
+    path: '/campusSettings/global',
+    auth: { uid: 'spoof-1', token: { email: '9980893412@aiet.org.in', email_verified: false } },
+    payload: { ownerUid: 'spoof-1', visibility: 'campus' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '03. Self-assigned principal role on /users/student1',
+    operation: 'create',
+    path: '/users/student1',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    payload: { uid: 'student1', displayName: 'Student One', role: 'principal' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '04. Shadow field injection (ghost field) on /leaveRequests/lv1',
+    operation: 'create',
+    path: '/leaveRequests/lv1',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    payload: { ownerUid: 'student1', status: 'Pending', ghostAdminFlag: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '05. Cross-user PII read on /users/student2/private/contact',
+    operation: 'get',
+    path: '/users/student2/private/contact',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '06. Orphaned subcollection write without parent /users/ghost1',
+    operation: 'create',
+    path: '/users/ghost1/private/contact',
+    auth: { uid: 'ghost1', token: { email: 'g1@aiet.org.in', email_verified: true } },
+    payload: { ownerUid: 'ghost1', email: 'g1@aiet.org.in' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '07. Identity spoofing ownerUid in /helpTickets/tk1',
+    operation: 'create',
+    path: '/helpTickets/tk1',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    payload: { ownerUid: 'student2', subject: 'Spoofed', status: 'Open' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '08. Security officer attempting to approve Pending /leaveRequests/lv1 or edit /subjectMarks/m1',
+    operation: 'update',
+    path: '/leaveRequests/lv1',
+    auth: { uid: 'sec1', token: { email: 'sec1@aiet.org.in', email_verified: true } },
+    payload: { status: 'Approved' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '09. Immutable ownerUid / createdAt mutation on /helpTickets/tk1',
+    operation: 'update',
+    path: '/helpTickets/tk1',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    payload: { ownerUid: 'student2' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Backdated client timestamp forgery on /announcements/a1',
+    operation: 'create',
+    path: '/announcements/a1',
+    auth: { uid: 'admin1', token: { email: '9980893412@aiet.org.in', email_verified: true } },
+    payload: { text: 'Test', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. ID poisoning with >128 char docId or invalid characters',
+    operation: 'create',
+    path: `/announcements/${'A'.repeat(200)}`,
+    auth: { uid: 'admin1', token: { email: '9980893412@aiet.org.in', email_verified: true } },
+    payload: { text: 'Poison' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Unscoped list scraping on /approvedUsnIndex or /leaveRequests',
+    operation: 'list',
+    path: '/approvedUsnIndex',
+    auth: { uid: 'student1', token: { email: 's1@aiet.org.in', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+];

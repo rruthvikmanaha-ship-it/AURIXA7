@@ -1,0 +1,722 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly scoped campus portal profile for an authenticated user without PII fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "lecturer", "hod", "warden", "security", "principal", "admin"] },
+        "usn": { "type": "string", "maxLength": 20 },
+        "branch": { "type": "string", "maxLength": 60 },
+        "section": { "type": "string", "maxLength": 30 },
+        "semester": { "type": "string", "maxLength": 10 },
+        "empId": { "type": "string", "maxLength": 30 },
+        "department": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "office": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII and personal academic tracker state owned strictly by the user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "blood": { "type": "string", "maxLength": 10 },
+        "guardian": { "type": "string", "maxLength": 120 },
+        "guardianPhone": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "selfAttendance": { "type": "object" },
+        "completedAssignmentIds": { "type": "array" },
+        "pinHash": { "type": "string", "maxLength": 200 },
+        "pinSalt": { "type": "string", "maxLength": 100 },
+        "pinUpdatedAtIso": { "type": "string", "maxLength": 40 },
+        "pinFailedAttempts": { "type": "number" },
+        "pinLockedUntilMs": { "type": "number" },
+        "campusId": { "type": "string", "maxLength": 40 },
+        "portal": { "type": "string", "maxLength": 24 },
+        "faceConsentAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "createdAt", "updatedAt"]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "Scheduled class session for a section and room.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "day": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "endTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "teacher": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "date", "day", "startTime", "endTime", "subject", "teacher", "room", "section", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Campus notice published to a branch/section or all students.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "branch": { "type": "string", "maxLength": 60 },
+        "section": { "type": "string", "maxLength": 40 },
+        "recipient": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "webhookStatus": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "text", "author", "date", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Academic assignment posted by staff or personal study task created by a student.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerType": { "type": "string", "enum": ["hod", "student"] },
+        "visibility": { "type": "string", "enum": ["campus", "private"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "due": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerType", "visibility", "title", "section", "due", "createdAt", "updatedAt"]
+    },
+    "ExamSchedule": {
+      "title": "ExamSchedule",
+      "description": "Scheduled internal, semester, lab, or viva examination.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examType": { "type": "string", "enum": ["Internal", "Semester", "Lab", "Viva"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "start": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "end": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "subject", "examType", "date", "start", "end", "room", "section", "createdAt", "updatedAt"]
+    },
+    "AcademicEvent": {
+      "title": "AcademicEvent",
+      "description": "Campus event, holiday, or academic deadline.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "eventType": { "type": "string", "enum": ["Event", "Holiday", "Deadline"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "title", "date", "eventType", "createdAt", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Student leave application and HOD/Principal approval status.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "leaveType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fromDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "toDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "remark": { "type": "string", "maxLength": 400 },
+        "gateStatus": { "type": "string", "enum": ["Pending Exit", "Checked Out", "Returned"] },
+        "gateUpdatedAtIso": { "type": "string", "maxLength": 40 },
+        "gateOfficerName": { "type": "string", "maxLength": 120 },
+        "appliedDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "section", "leaveType", "fromDate", "toDate", "reason", "status", "appliedDate", "createdAt", "updatedAt"]
+    },
+    "HelpTicket": {
+      "title": "HelpTicket",
+      "description": "Student help desk ticket and staff resolution reply.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Open", "In progress", "Resolved"] },
+        "reply": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "section", "category", "subject", "message", "status", "date", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Official daily attendance session marked for a section and subject.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "presentUsns": { "type": "array" },
+        "absentUsns": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "date", "subject", "section", "presentUsns", "absentUsns", "createdAt", "updatedAt"]
+    },
+    "CampusModuleRecord": {
+      "title": "CampusModuleRecord",
+      "description": "Structured entry for Academic, Transport, Hostel, Library, Canteen, Event, or Roster modules.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "moduleName": {
+          "type": "string",
+          "enum": [
+            "Academic Management",
+            "Transport Management",
+            "Hostel Management",
+            "Library Management",
+            "Canteen Management",
+            "Event Management",
+            "Roster Management"
+          ]
+        },
+        "values": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "moduleName", "values", "createdAt", "updatedAt"]
+    },
+    "CampusConfig": {
+      "title": "CampusConfig",
+      "description": "Shared campus settings, faculty list, subjects, facilities, and GPS calibration.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "semester": { "type": "string", "maxLength": 40 },
+        "workingDays": { "type": "string", "maxLength": 80 },
+        "gpsLat": { "type": "number" },
+        "gpsLng": { "type": "number" },
+        "gpsRadius": { "type": "number" },
+        "gpsCalibrated": { "type": "boolean" },
+        "subjects": { "type": "array" },
+        "faculty": { "type": "array" },
+        "facilities": { "type": "array" },
+        "groupName": { "type": "string", "maxLength": 100 },
+        "groupTarget": { "type": "string", "maxLength": 240 },
+        "gmailGroupRecipients": { "type": "string", "maxLength": 500 },
+        "messagingGroups": { "type": "object" },
+        "routeDistances": { "type": "object" },
+        "lowAttendanceAlertConfig": { "type": "object" },
+        "attendanceSettings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "HOD, Admin, and Lecturer spreadsheet-managed student profile, marks, and attendance record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "parentPhone": { "type": "string", "maxLength": 24 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "attendancePct": { "type": "number" },
+        "attendedClasses": { "type": "number" },
+        "totalClasses": { "type": "number" },
+        "ia1": { "type": "number" },
+        "ia2": { "type": "number" },
+        "ia3": { "type": "number" },
+        "labScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Warning", "Detained"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "name", "year", "department", "branch", "section", "semester", "attendancePct", "attendedClasses", "totalClasses", "ia1", "ia2", "ia3", "labScore", "status", "createdAt", "updatedAt"]
+    },
+    "ClassroomDetail": {
+      "title": "ClassroomDetail",
+      "description": "Classroom capacity, equipment, accessibility, and section allotment managed by HOD/Admin.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "buildingId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "buildingName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "floor": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "capacity": { "type": "number" },
+        "roomType": { "type": "string", "enum": ["Classroom", "Computer Lab", "Seminar Hall", "Faculty Cabin"] },
+        "allottedSection": { "type": "string", "maxLength": 40 },
+        "facilities": { "type": "string", "maxLength": 200 },
+        "wheelchairAccessible": { "type": "boolean" },
+        "hasElevator": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Available", "Occupied", "Maintenance"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "roomNumber", "buildingId", "buildingName", "floor", "capacity", "roomType", "wheelchairAccessible", "hasElevator", "status", "createdAt", "updatedAt"]
+    },
+    "ErrorLog": {
+      "title": "ErrorLog",
+      "description": "Structured client and Firestore diagnostic log for troubleshooting crashes and permission failures.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "string", "enum": ["error", "warn", "info"] },
+        "source": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "operationType": { "type": "string", "maxLength": 30 },
+        "path": { "type": "string", "maxLength": 200 },
+        "stack": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "level", "source", "message", "createdAt"]
+    },
+    "SubjectCatalogItem": {
+      "title": "SubjectCatalogItem",
+      "description": "Academic subject definition with unique code, branch, and semester.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "credits": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "subjectCode", "subjectName", "branch", "semester", "createdAt", "updatedAt"]
+    },
+    "LectureSession": {
+      "title": "LectureSession",
+      "description": "Unique lecture period attendance summary preventing accidental duplicate lecture attendance.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "period": { "type": "number" },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "presentCount": { "type": "number" },
+        "absentCount": { "type": "number" },
+        "submittedAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sessionName": { "type": "string", "maxLength": 80 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "markingMethod": { "type": "string", "enum": ["manual", "face-student", "face-lecturer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "branch", "semester", "section", "subjectCode", "subjectName", "date", "period", "lecturerName", "presentCount", "absentCount", "submittedAtIso", "createdAt", "updatedAt"]
+    },
+    "AttendanceEntry": {
+      "title": "AttendanceEntry",
+      "description": "Permanent per-student, per-subject, per-lecture-period attendance record keyed by USN.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "period": { "type": "number" },
+        "status": { "type": "string", "enum": ["P", "A"] },
+        "lecturerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "submittedAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sessionName": { "type": "string", "maxLength": 80 },
+        "markingMethod": { "type": "string", "enum": ["manual", "face-student", "face-lecturer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "branch", "semester", "section", "subjectCode", "subjectName", "date", "period", "status", "lecturerId", "lecturerName", "submittedAtIso", "createdAt", "updatedAt"]
+    },
+    "SubjectMarkRecord": {
+      "title": "SubjectMarkRecord",
+      "description": "Subject-wise student marks across IA1, IA2, IA3, Assignment, Practical, Model, and configurable Other assessments.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ia1": { "type": "number" },
+        "ia2": { "type": "number" },
+        "ia3": { "type": "number" },
+        "assignmentMarks": { "type": "number" },
+        "practicalMarks": { "type": "number" },
+        "modelMarks": { "type": "number" },
+        "otherLabel": { "type": "string", "maxLength": 60 },
+        "otherMarks": { "type": "number" },
+        "maxIa1": { "type": "number" },
+        "maxIa2": { "type": "number" },
+        "maxIa3": { "type": "number" },
+        "maxAssignment": { "type": "number" },
+        "maxPractical": { "type": "number" },
+        "maxModel": { "type": "number" },
+        "maxOther": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "examDetails": { "type": "string", "maxLength": 240 },
+        "lecturerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "branch", "semester", "section", "subjectCode", "subjectName", "ia1", "ia2", "ia3", "assignmentMarks", "practicalMarks", "modelMarks", "otherMarks", "totalMarks", "maxMarks", "percentage", "lecturerId", "lecturerName", "createdAt", "updatedAt"]
+    },
+    "UsnClaim": {
+      "title": "UsnClaim",
+      "description": "Unique USN-to-UID lock preventing multiple student accounts from claiming or spoofing the same USN.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "createdAt"]
+    },
+    "AttendanceAlertLog": {
+      "title": "AttendanceAlertLog",
+      "description": "Audit log of automated or manual low-attendance email and WhatsApp alerts triggered from the HOD portal.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "attendancePct": { "type": "number" },
+        "thresholdPct": { "type": "number" },
+        "attendedClasses": { "type": "number" },
+        "totalClasses": { "type": "number" },
+        "channel": { "type": "string", "enum": ["email", "whatsapp", "both"] },
+        "recipientEmail": { "type": "string", "maxLength": 180 },
+        "recipientPhone": { "type": "string", "maxLength": 40 },
+        "emailStatus": { "type": "string", "maxLength": 240 },
+        "whatsappStatus": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["sent", "partial", "failed"] },
+        "triggerMode": { "type": "string", "enum": ["auto", "manual"] },
+        "triggeredByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "messagePreview": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "sentDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "sentAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "branch", "section", "attendancePct", "thresholdPct", "attendedClasses", "totalClasses", "channel", "emailStatus", "whatsappStatus", "status", "triggerMode", "triggeredByName", "messagePreview", "sentDate", "sentAtIso", "createdAt", "updatedAt"]
+    },
+    "AttendanceAuditLog": {
+      "title": "AttendanceAuditLog",
+      "description": "Immutable audit trail for authorized historical attendance corrections and policy changes.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "period": { "type": "number" },
+        "previousStatus": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "newStatus": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "subjectCode", "date", "period", "previousStatus", "newStatus", "updatedBy", "updatedAtIso", "reason", "createdAt"]
+    },
+    "FaceProfile": {
+      "title": "FaceProfile",
+      "description": "Enrolled student facial biometric descriptor vector and preview thumbnail keyed by USN.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "descriptor": { "type": "array" },
+        "previewDataUrl": { "type": "string", "maxLength": 250000 },
+        "sampleCount": { "type": "number" },
+        "enrolledByRole": { "type": "string", "enum": ["student", "staff"] },
+        "consentAccepted": { "type": "boolean" },
+        "consentAtIso": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "maxLength": 24 },
+        "campusId": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "studentName", "branch", "semester", "section", "descriptor", "sampleCount", "enrolledByRole", "createdAt", "updatedAt"]
+    },
+    "ApprovedUsnRecord": {
+      "title": "ApprovedUsnRecord",
+      "description": "Non-PII HOD-approved USN registry index enabling verified first-time student USN validation without exposing peer PII.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "academicYear": { "type": "string", "maxLength": 30 },
+        "approved": { "type": "boolean" },
+        "emailHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "usn", "branch", "semester", "section", "approved", "createdAt", "updatedAt"]
+    },
+    "RegistrationConfig": {
+      "title": "RegistrationConfig",
+      "description": "HOD student registration window, USN range boundaries, capacity, and group allocation rules.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "academicYear": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "startUsn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "endUsn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "maxStudents": { "type": "number" },
+        "openDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "closeDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "usnGroupRules": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "title", "academicYear", "branch", "semester", "section", "groupName", "startUsn", "endUsn", "maxStudents", "openDate", "closeDate", "active", "createdAt", "updatedAt"]
+    },
+    "StudentRegistrationRecord": {
+      "title": "StudentRegistrationRecord",
+      "description": "Student batch registration submission with USN-group allocation and HOD approval status.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "configId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "usn": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "parentPhone": { "type": "string", "maxLength": 24 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "academicYear": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "remark": { "type": "string", "maxLength": 300 },
+        "submittedAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "configId", "usn", "studentName", "email", "phone", "branch", "semester", "section", "groupName", "academicYear", "status", "submittedAtIso", "createdAt", "updatedAt"]
+    },
+    "WeeklyTimetableRecord": {
+      "title": "WeeklyTimetableRecord",
+      "description": "HOD weekly period timetable matrix template synced across HOD, Lecturer, and Student portals.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "academicYear": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "groupName": { "type": "string", "maxLength": 60 },
+        "slots": { "type": "array" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "visibility", "title", "academicYear", "branch", "semester", "section", "slots", "updatedByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII authenticated campus user profile keyed by Firebase Auth UID."
+    },
+    "/usnClaims/{usn}": {
+      "schema": { "$ref": "#/entities/UsnClaim" },
+      "description": "Atomic unique lock binding a student USN to a single verified Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII contact fields and personal study tracker state owned strictly by userId."
+    },
+    "/timetableEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/TimetableEntry" },
+      "description": "Shared campus timetable entries managed by HOD/Principal and visible to signed-in campus users."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Shared campus announcements."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "HOD campus assignments and student personal tasks."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Exam schedules published by HOD/Principal."
+    },
+    "/campusEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AcademicEvent" },
+      "description": "Academic calendar holidays, events, and deadlines."
+    },
+    "/leaveRequests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Student leave requests; readable/writable by owner and admins."
+    },
+    "/helpTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/HelpTicket" },
+      "description": "Student help desk tickets; readable/writable by owner and admins."
+    },
+    "/attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records marked by HOD."
+    },
+    "/campusModules/{recordId}": {
+      "schema": { "$ref": "#/entities/CampusModuleRecord" },
+      "description": "Campus management module records (Academic, Transport, Hostel, Library, Canteen, Event, Roster)."
+    },
+    "/campusSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/CampusConfig" },
+      "description": "Shared campus configuration, subjects, faculty roster, facilities, messaging groups, real route distances, and GPS coordinates."
+    },
+    "/studentRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Student roster, contact PII, internal marks, and attendance managed by HOD/Lecturer/Admin."
+    },
+    "/classroomDetails/{roomId}": {
+      "schema": { "$ref": "#/entities/ClassroomDetail" },
+      "description": "Campus classroom details, capacity, equipment, and elevator accessibility managed by HOD/Admin."
+    },
+    "/subjectsCatalog/{subjectId}": {
+      "schema": { "$ref": "#/entities/SubjectCatalogItem" },
+      "description": "Structured subjects with subject codes, branch, and semester."
+    },
+    "/lectureSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LectureSession" },
+      "description": "Staff lecture attendance session summaries keyed deterministically by branch, semester, section, subject, date, and period."
+    },
+    "/attendanceEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/AttendanceEntry" },
+      "description": "Permanent per-student lecture attendance history; staff manage all, students can read strictly their own USN records."
+    },
+    "/subjectMarks/{markId}": {
+      "schema": { "$ref": "#/entities/SubjectMarkRecord" },
+      "description": "Subject-wise marks records; staff manage all, students can read strictly their own USN marks."
+    },
+    "/attendanceAlertLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AttendanceAlertLog" },
+      "description": "Automated and manual low-attendance alert logs (< 75% threshold) triggered from the HOD portal."
+    },
+    "/attendanceAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AttendanceAuditLog" },
+      "description": "Immutable audit log of historical attendance edits and policy updates."
+    },
+    "/faceProfiles/{usn}": {
+      "schema": { "$ref": "#/entities/FaceProfile" },
+      "description": "Enrolled student facial biometric embeddings keyed by normalized USN."
+    },
+    "/registrationConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/RegistrationConfig" },
+      "description": "HOD batch registration configurations, USN range limits, and group rules."
+    },
+    "/studentRegistrations/{regId}": {
+      "schema": { "$ref": "#/entities/StudentRegistrationRecord" },
+      "description": "Student registration submissions pending or approved by HOD."
+    },
+    "/weeklyTimetables/{ttId}": {
+      "schema": { "$ref": "#/entities/WeeklyTimetableRecord" },
+      "description": "HOD weekly timetable matrices shared with Lecturer and Student portals."
+    },
+    "/approvedUsnIndex/{usn}": {
+      "schema": { "$ref": "#/entities/ApprovedUsnRecord" },
+      "description": "Non-PII HOD-approved USN lookup index for verified student registration."
+    },
+    "/errorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ErrorLog" },
+      "description": "Persistent application error and diagnostic logs."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Remix Alva\u0027s Smart Campus Wayfinder",
+  "description": "Smart campus navigation, live timetable wayfinding, role-based portals, and persistent Firestore academic workflows for Alva\u0027s Institute of Engineering \u0026 Technology.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
